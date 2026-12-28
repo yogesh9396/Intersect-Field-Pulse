@@ -1,19 +1,26 @@
-﻿# Intersect Field Pulse (BDM-First Visit Companion)
+# Intersect Field Pulse
 
-## What this solves
-A mobile-first, zero-backend field tool built **for the BDM first** across 12 Tamil Nadu territories (820 outlets, 6 months of billing, 3 months of visit history).
+A Vite + React desktop dashboard (Royal Violet theme) for BDM territory management, smart route planning, and outlet visit trust/anomaly scoring.
 
-- **Smart Priority Beat:** Ranks outlets by At Risk, VIP, Active, and Quiet.
-- **Smart Route Optimizer (Haversine GPS):** Auto-sequences top 12 priority stops by nearest GPS distance.
-- **Visit Trust Score Engine (0-100):** Flags quick (<5 min) check-ins, missing durations, zero-billing repeat visits, and Same-Wall clusters (46 outlets within 100m).
-- **Counter Prep + Dynamic 5-Point Checklist:** Shows last month vs previous month billing, 6-month trend, credit days, and one-tap verification (Counter QR, Shop Photo, Owner OK).
-- **Dual View (BDM & Manager Radar) + Offline Sim:** Revenue-at-Risk heatmap, low-trust exception feed, and localStorage offline sync queue.
+## Key Features
+- **BDM & Manager Views:** Territory-level outlet tracking, segment filtering, and quick search.
+- **Visit Trust & Anomaly Engine (computeTrustProfile):**
+  - Starts at 100, clamped between 15 and 100.
+  - Same-wall cluster penalty: -18 (when nearbyCount > 0 within 100m).
+  - Quick/ghost check-ins (<5 min): -15 per visit.
+  - Missing duration logs: -8 per log.
+  - Repeated visits with INR 0 billing (visitCount >= 2 and lastVal === 0 && prevVal === 0): -15.
+  - Levels: High (>=80), Medium (>=55), Low (<55).
+- **Smart Route Optimizer:** Greedy nearest-neighbor route builder for the top 12 priority stops.
+- **Action Checklist:** Context-aware visit checklists per outlet.
 
-## Run locally
-npm install && npm run dev
+## Local Development
+- npm install
+- npm run dev
+
+## Production Build
+- npm run build
 
 ## Run with Docker
-docker build -t intersect-bdm-pulse . && docker run -p 8080:80 intersect-bdm-pulse
-
-## Architecture
-Zero-backend client-side SPA (React + Vite + Tailwind) with build-time CSV normalization (clean-data.cjs -> src/data/appData.json).
+- docker build -t intersect-field-pulse .
+- docker run -p 8080:80 intersect-field-pulse
